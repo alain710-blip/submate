@@ -1,0 +1,24 @@
+workflows:
+  ios-ipa-build:
+    name: WM Media Player iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      groups:
+        - ios_secrets # 환경변수를 안 쓰면 이 2줄(groups 포함)은 삭제해도 됩니다
+      vars:
+        SIGNING_MODE: unsigned # unsigned | development | ad-hoc
+    scripts:
+      - name: Prepare Xcode workspace
+        script: |
+          bash scripts/prepare-xcode.sh
+      - name: Run 40 required iPhone simulator tests
+        script: |
+          bash scripts/test-simulator.sh
+      - name: Build IPA
+        script: |
+          WM_TESTED_CHECKOUT="$PWD" bash scripts/build-ipa.sh "$SIGNING_MODE"
+    artifacts:
+      - dist/*.ipa
+      - results/WM.xcresult/**
